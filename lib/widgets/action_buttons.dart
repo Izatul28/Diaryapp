@@ -1,8 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 class ActionButtons extends StatefulWidget {
   final Function change;
-  const ActionButtons({super.key, required this.change});
+  // Parameter penting untuk fungsi navigasi ke skrin nota
+  final VoidCallback? onAddNote; 
+
+  const ActionButtons({
+    super.key, 
+    required this.change, 
+    this.onAddNote,
+  });
 
   @override
   State<ActionButtons> createState() => _ActionButtonsState();
@@ -13,43 +21,46 @@ class _ActionButtonsState extends State<ActionButtons> {
 
   @override
   Widget build(BuildContext context) {
+    // Logik tarikh dinamik mengikut waktu sistem (2026)
+    DateTime now = DateTime.now();
+    String formattedDate = DateFormat('MMM dd/yyyy').format(now).toUpperCase();
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
       child: Row(
         children: [
-          // today chip
+          // Bahagian Paparan Tarikh (Today Chip)
           Container(
             width: 155.0,
             height: 50.0,
             padding: const EdgeInsets.symmetric(horizontal: 12.0),
             decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey),
+              border: Border.all(color: Colors.grey.shade300),
               borderRadius: BorderRadius.circular(25.0),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // sun icon
-                const Icon(Icons.wb_sunny_rounded),
+                const Icon(Icons.wb_sunny_rounded, color: Colors.orangeAccent),
                 const SizedBox(width: 10.0),
-
-                // today details (date, month)
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
-                      Text(
+                    children: [
+                      const Text(
                         'Today',
                         style: TextStyle(
-                          color: Colors.grey,
-                          fontWeight: FontWeight.w500,
+                          color: Colors.grey, 
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500
                         ),
                       ),
                       Text(
-                        'OCT 11/2022',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w500,
+                        formattedDate,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold, 
+                          fontSize: 12
                         ),
                       ),
                     ],
@@ -59,21 +70,27 @@ class _ActionButtonsState extends State<ActionButtons> {
             ),
           ),
           const Spacer(),
-          // edit button
-          Container(
-            width: 50.0,
-            height: 50.0,
-            decoration: const BoxDecoration(
-              color: Colors.black87,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.mode_edit_outlined,
-              color: Colors.white,
+
+          // BUTANG PENSIL (Add Note) - Sekarang sudah berfungsi
+          GestureDetector(
+            onTap: widget.onAddNote, 
+            child: Container(
+              width: 50.0,
+              height: 50.0,
+              decoration: const BoxDecoration(
+                color: Colors.black87,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.mode_edit_outlined,
+                color: Colors.white,
+              ),
             ),
           ),
+          
           const SizedBox(width: 10.0),
-          // calender switch button
+
+          // BUTANG SWITCH (Calendar/Undo)
           GestureDetector(
             onTap: () {
               widget.change();
